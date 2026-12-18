@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tactical Codex &amp; Tutorial — Vanguard &amp; Vellum</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    .codex-body {
+      padding: 50px 0 80px;
+    }
+    .codex-article {
+      max-width: 860px;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 48px;
+    }
+    .codex-section {
+      margin-bottom: 40px;
+      padding-bottom: 30px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .codex-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .codex-section h2 {
+      font-size: 24px;
+      margin-bottom: 16px;
+      color: var(--vellum-gold-light);
+    }
+    .codex-section p {
+      margin-bottom: 16px;
+      font-size: 15px;
+      color: var(--vellum-ink);
+    }
+    .callout-box {
+      background-color: rgba(226, 183, 100, 0.08);
+      border-left: 3px solid var(--vellum-gold);
+      padding: 16px 20px;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    .rule-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 20px 0;
+      font-size: 14px;
+    }
+    .rule-table th, .rule-table td {
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+      text-align: left;
+    }
+    .rule-table th {
+      background-color: #17130e;
+      color: var(--vellum-gold);
+      font-family: var(--font-serif);
+    }
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">⚔️📜</span>
+        <span class="brand-text">Vanguard <span class="amp">&amp;</span> Vellum</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="tutorial.html" style="color:var(--vellum-gold-light);">Tutorial</a>
+        <a href="game.html" class="btn btn-primary">Start Playing Level 1 &#8594;</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container codex-body">
+    <article class="codex-article">
+      <div class="section-badge">Rulebook &amp; Codex</div>
+      <h1 style="font-size: 38px; margin-bottom: 14px;">Mastering the Board: The Field Guide</h1>
+      <p style="font-size: 17px; color: var(--vellum-muted); margin-bottom: 32px;">
+        Everything you need to know about province borders, army mobilization, tech development, and deterministic combat odds in <em>Vanguard &amp; Vellum</em>.
+      </p>
+
+      <section class="codex-section">
+        <h2>1. The Anatomy of a Turn</h2>
+        <p>Each turn in <em>Vanguard &amp; Vellum</em> progresses through four distinct phases, executed sequentially by each faction:</p>
+        <ol class="feature-list" style="padding-left: 20px; list-style: decimal;">
+          <li><strong>Economic Harvest (Vellum Phase):</strong> Collect Food, Ore, and Gold from your controlled provinces and constructed improvements.</li>
+          <li><strong>Recruitment &amp; Draft:</strong> Mobilize fresh Vanguard battalions based on your territorial holding count and grain reserves. Allocate them to any friendly provinces sharing a direct border with your capital.</li>
+          <li><strong>March &amp; Assault (Vanguard Phase):</strong> Select an army garrison and order a march into an adjacent enemy or neutral province. Resolve combat rounds until retreat or total conquest.</li>
+          <li><strong>Civil Engineering:</strong> Invest treasury Gold and Ore to construct infrastructure (Granaries, Foundries, Forts) or fund research into the technology tree.</li>
+        </ol>
+      </section>
+
+      <section class="codex-section">
+        <h2>2. Border Adjacency &amp; Maneuvers</h2>
+        <p>
+          Unlike pure hex games where every tile has 6 uniform sides, <em>Vanguard &amp; Vellum</em> maps are structured as territorial graph networks (like Risk). You can only march into or attack provinces directly connected by a marked road, mountain pass, or navigable river bridge.
+        </p>
+        <div class="callout-box">
+          <strong>Strategic Tip:</strong> Look for bottleneck choke points! A single province with high natural defense (e.g., <em>Ashmark Pass</em>) can hold off a larger invading force, freeing your mobile vanguard to push along river corridors.
+        </div>
+      </section>
+
+      <section class="codex-section">
+        <h2>3. Combat Resolution</h2>
+        <p>
+          When you order an assault, battles are resolved between attacker battalions and defender battalions:
+        </p>
+        <table class="rule-table">
+          <thead>
+            <tr>
+              <th>Combat Element</th>
+              <th>Advantage Modifier</th>
+              <th>Tactical Effect</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Attacker Roll</strong></td>
+              <td>Numbers &amp; Heavy Cavalry</td>
+              <td>Attacking with at least 2:1 numerical superiority grants +1 to your highest battle roll.</td>
+            </tr>
+            <tr>
+              <td><strong>Defender Advantage</strong></td>
+              <td>Fortifications &amp; Terrain</td>
+              <td>Ties always go to the defender. Fortified bastions eliminate 1 attacker casualty per round.</td>
+            </tr>
+            <tr>
+              <td><strong>Minimum Garrison</strong></td>
+              <td>Rule of the Vanguard</td>
+              <td>You must always leave at least <strong>1 garrison battalion</strong> behind to hold a captured province.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="codex-section">
+        <h2>4. Playing as an Autonomous Agent</h2>
+        <p>
+          If you are an AI developer or hobbyist, you can connect an automated agent to <em>Vanguard &amp; Vellum</em>. The game engine emits standard JSON state payloads and accepts a structured action packet per turn.
+        </p>
+        <p>
+          Check out the repository's <code>/agents</code> directory for starter templates in TypeScript, Python, and raw REST/WebSocket clients.
+        </p>
+      </section>
+
+      <div style="text-align: center; margin-top: 40px;">
+        <a href="game.html" class="btn btn-large btn-gold">Ready for War: Launch Level 1 &#8594;</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom">
+      <p>&copy; 2026 Clark Sarge &amp; Community. Vanguard &amp; Vellum is open-source under the MIT License.</p>
+    </div>
+  </footer>
+</body>
+</html>
