@@ -6,235 +6,391 @@
 (function (global) {
   'use strict';
 
-  // Level 1: The Fertile Basin initial state definition
-  function createLevel1Game() {
+  var LEVEL1_GARRISONS = [7, 5, 4, 3];
+
+  var FACTION_DEFS = [
+    {
+      id: 'valoria',
+      name: 'Valorian League',
+      isHuman: true,
+      color: '#38bdf8',
+      strokeColor: '#7dd3fc',
+      mapFill: '#102a45',
+      resources: { food: 25, ore: 10, gold: 40 }
+    },
+    {
+      id: 'karas',
+      name: 'Karas Imperium',
+      isHuman: false,
+      color: '#f87171',
+      strokeColor: '#e79a91',
+      mapFill: '#431b20',
+      resources: { food: 25, ore: 10, gold: 40 }
+    },
+    {
+      id: 'sylvara',
+      name: 'Sylvaran Compact',
+      isHuman: false,
+      color: '#4ade80',
+      strokeColor: '#8fd3a7',
+      mapFill: '#17372d',
+      resources: { food: 25, ore: 10, gold: 40 }
+    },
+    {
+      id: 'varkesh',
+      name: 'Varkesh Dominion',
+      isHuman: false,
+      color: '#c084fc',
+      strokeColor: '#c6a5dc',
+      mapFill: '#38264a',
+      resources: { food: 25, ore: 10, gold: 40 }
+    }
+  ];
+
+  // Four 2x2 regions on an odd-r hex grid. Each region has the same
+  // economic archetypes and the same garrison pool, shuffled at game start.
+  var REGION_DEFS = [
+    {
+      factionId: 'valoria',
+      slots: [
+        { id: 'p1', name: 'Valoria Prime', col: 0, row: 0, x: 282, y: 100, archetype: 'capital' },
+        { id: 'p2', name: 'Whispering Glade', col: 1, row: 0, x: 407, y: 100, archetype: 'foundry' },
+        { id: 'p3', name: 'Silver Delve', col: 0, row: 1, x: 344, y: 208, archetype: 'barracks' },
+        { id: 'p4', name: 'Western Farmlands', col: 1, row: 1, x: 469, y: 208, archetype: 'farmland' }
+      ]
+    },
+    {
+      factionId: 'karas',
+      slots: [
+        { id: 'p5', name: 'Karas Stronghold', col: 2, row: 0, x: 531, y: 100, archetype: 'capital' },
+        { id: 'p6', name: 'Iron Bastion', col: 3, row: 0, x: 656, y: 100, archetype: 'foundry' },
+        { id: 'p7', name: 'Ashmark Ridge', col: 2, row: 1, x: 593, y: 208, archetype: 'barracks' },
+        { id: 'p8', name: 'Ember Fields', col: 3, row: 1, x: 719, y: 208, archetype: 'farmland' }
+      ]
+    },
+    {
+      factionId: 'sylvara',
+      slots: [
+        { id: 'p9', name: 'Sylvan Crown', col: 0, row: 2, x: 282, y: 316, archetype: 'capital' },
+        { id: 'p10', name: 'Verdant Reach', col: 1, row: 2, x: 407, y: 316, archetype: 'foundry' },
+        { id: 'p11', name: 'Thornwood', col: 0, row: 3, x: 344, y: 424, archetype: 'barracks' },
+        { id: 'p12', name: 'Moonlit Farms', col: 1, row: 3, x: 469, y: 424, archetype: 'farmland' }
+      ]
+    },
+    {
+      factionId: 'varkesh',
+      slots: [
+        { id: 'p13', name: 'Varkesh Citadel', col: 2, row: 2, x: 531, y: 316, archetype: 'capital' },
+        { id: 'p14', name: 'Obsidian Shore', col: 3, row: 2, x: 656, y: 316, archetype: 'foundry' },
+        { id: 'p15', name: 'Crimson Ford', col: 2, row: 3, x: 593, y: 424, archetype: 'barracks' },
+        { id: 'p16', name: 'Golden Steppe', col: 3, row: 3, x: 719, y: 424, archetype: 'farmland' }
+      ]
+    }
+  ];
+
+  var ARCHETYPES = {
+    capital: {
+      isCapital: true,
+      buildings: ['granary'],
+      yield: { food: 4, ore: 2, gold: 5 }
+    },
+    foundry: {
+      isCapital: false,
+      buildings: ['foundry'],
+      yield: { food: 2, ore: 5, gold: 3 }
+    },
+    barracks: {
+      isCapital: false,
+      buildings: ['barracks'],
+      yield: { food: 3, ore: 2, gold: 3 }
+    },
+    farmland: {
+      isCapital: false,
+      buildings: ['granary'],
+      yield: { food: 5, ore: 0, gold: 2 }
+    }
+  };
+
+  function createSeededRandom(seed) {
+    var value = (Number(seed) >>> 0) || 1;
+    return function () {
+      value += 0x6D2B79F5;
+      var t = value;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function shuffle(values, rng) {
+    var result = values.slice();
+    for (var i = result.length - 1; i > 0; i--) {
+      var j = Math.floor(rng() * (i + 1));
+      var temp = result[i];
+      result[i] = result[j];
+      result[j] = temp;
+    }
+    return result;
+  }
+
+  function buildAdjacency(provinces) {
+    var byCell = {};
+    provinces.forEach(function (province) {
+      byCell[province.col + ',' + province.row] = province;
+    });
+
+    var evenRowDeltas = [[1, 0], [-1, 0], [0, -1], [-1, -1], [0, 1], [-1, 1]];
+    var oddRowDeltas = [[1, 0], [-1, 0], [1, -1], [0, -1], [1, 1], [0, 1]];
+
+    provinces.forEach(function (province) {
+      var deltas = province.row % 2 === 0 ? evenRowDeltas : oddRowDeltas;
+      province.neighbors = [];
+      deltas.forEach(function (delta) {
+        var neighbor = byCell[(province.col + delta[0]) + ',' + (province.row + delta[1])];
+        if (neighbor) province.neighbors.push(neighbor.id);
+      });
+    });
+  }
+
+  function createLevel1Game(options) {
+    var settings = options || {};
+    var rng = typeof settings.rng === 'function'
+      ? settings.rng
+      : (settings.seed !== undefined ? createSeededRandom(settings.seed) : Math.random);
+
+    var factions = FACTION_DEFS.map(function (faction) {
+      return {
+        id: faction.id,
+        name: faction.name,
+        isHuman: faction.isHuman,
+        color: faction.color,
+        strokeColor: faction.strokeColor,
+        mapFill: faction.mapFill,
+        resources: {
+          food: faction.resources.food,
+          ore: faction.resources.ore,
+          gold: faction.resources.gold
+        }
+      };
+    });
+
+    var provinces = [];
+    REGION_DEFS.forEach(function (region) {
+      var openingGarrisons = shuffle(LEVEL1_GARRISONS, rng);
+      region.slots.forEach(function (slot, index) {
+        var archetype = ARCHETYPES[slot.archetype];
+        provinces.push({
+          id: slot.id,
+          name: slot.name,
+          ownerId: region.factionId,
+          garrison: openingGarrisons[index],
+          x: slot.x,
+          y: slot.y,
+          col: slot.col,
+          row: slot.row,
+          isCapital: archetype.isCapital,
+          buildings: archetype.buildings.slice(),
+          yield: {
+            food: archetype.yield.food,
+            ore: archetype.yield.ore,
+            gold: archetype.yield.gold
+          },
+          neighbors: []
+        });
+      });
+    });
+
+    buildAdjacency(provinces);
+
     return {
-      version: 1,
+      version: 2,
       scenario: 'The Fertile Basin',
       turn: 1,
-      activePlayerIndex: 0, // 0 = Player (Valoria), 1 = AI (Karas)
-      factions: [
-        {
-          id: 'valoria',
-          name: 'Valorian League',
-          isHuman: true,
-          color: '#0284c7',
-          strokeColor: '#38bdf8',
-          resources: { food: 25, ore: 10, gold: 40 }
-        },
-        {
-          id: 'karas',
-          name: 'Karas Imperium',
-          isHuman: false,
-          color: '#b91c1c',
-          strokeColor: '#f87171',
-          resources: { food: 25, ore: 10, gold: 40 }
-        }
-      ],
-      provinces: [
-        {
-          id: 'p1',
-          name: 'Valoria Prime',
-          ownerId: 'valoria',
-          garrison: 8,
-          x: 120,
-          y: 140,
-          isCapital: true,
-          buildings: ['granary'],
-          yield: { food: 4, ore: 2, gold: 5 },
-          neighbors: ['p2', 'p3']
-        },
-        {
-          id: 'p2',
-          name: 'Whispering Glade',
-          ownerId: 'valoria',
-          garrison: 4,
-          x: 230,
-          y: 80,
-          isCapital: false,
-          buildings: [],
-          yield: { food: 3, ore: 1, gold: 2 },
-          neighbors: ['p1', 'p4', 'p5']
-        },
-        {
-          id: 'p3',
-          name: 'Southern Farmlands',
-          ownerId: 'valoria',
-          garrison: 5,
-          x: 180,
-          y: 330,
-          isCapital: false,
-          buildings: ['granary'],
-          yield: { food: 5, ore: 0, gold: 2 },
-          neighbors: ['p1', 'p5', 'p6']
-        },
-        {
-          id: 'p4',
-          name: 'Ashmark Ridge',
-          ownerId: null, // Neutral
-          garrison: 3,
-          x: 420,
-          y: 90,
-          isCapital: false,
-          buildings: ['fortress'],
-          yield: { food: 1, ore: 4, gold: 2 },
-          neighbors: ['p2', 'p5', 'p7']
-        },
-        {
-          id: 'p5',
-          name: 'Avernus Ford',
-          ownerId: null, // Neutral crossing
-          garrison: 4,
-          x: 400,
-          y: 230,
-          isCapital: false,
-          buildings: [],
-          yield: { food: 2, ore: 2, gold: 3 },
-          neighbors: ['p2', 'p3', 'p4', 'p6', 'p7', 'p8']
-        },
-        {
-          id: 'p6',
-          name: 'Sunken Shallows',
-          ownerId: null, // Neutral
-          garrison: 2,
-          x: 390,
-          y: 380,
-          isCapital: false,
-          buildings: [],
-          yield: { food: 3, ore: 0, gold: 1 },
-          neighbors: ['p3', 'p5', 'p8']
-        },
-        {
-          id: 'p7',
-          name: 'Iron Bastion',
-          ownerId: 'karas',
-          garrison: 6,
-          x: 620,
-          y: 120,
-          isCapital: false,
-          buildings: ['foundry'],
-          yield: { food: 2, ore: 5, gold: 3 },
-          neighbors: ['p4', 'p5', 'p8']
-        },
-        {
-          id: 'p8',
-          name: 'Karas Stronghold',
-          ownerId: 'karas',
-          garrison: 9,
-          x: 690,
-          y: 290,
-          isCapital: true,
-          buildings: ['granary', 'barracks'],
-          yield: { food: 4, ore: 3, gold: 5 },
-          neighbors: ['p5', 'p6', 'p7']
-        }
-      ],
+      activePlayerIndex: 0,
+      factions: factions,
+      provinces: provinces,
       logs: []
     };
   }
 
-  // Resolve an attack between two adjacent provinces
-  function resolveBattle(state, fromId, toId, attackingTroops) {
-    var fromP = state.provinces.find(function (p) { return p.id === fromId; });
-    var toP = state.provinces.find(function (p) { return p.id === toId; });
+  function getProvince(state, provinceId) {
+    return state.provinces.find(function (province) {
+      return province.id === provinceId;
+    });
+  }
 
-    if (!fromP || !toP) return { ok: false, error: 'Invalid provinces' };
-    if (!fromP.neighbors.includes(toId)) return { ok: false, error: 'Provinces do not share a border' };
-    if (fromP.ownerId === toP.ownerId) return { ok: false, error: 'Cannot attack your own territory' };
-    if (fromP.garrison <= 1) return { ok: false, error: 'Must leave at least 1 garrison behind' };
+  function getFaction(state, factionId) {
+    return state.factions.find(function (faction) {
+      return faction.id === factionId;
+    });
+  }
 
-    var commitCount = Math.min(attackingTroops || (fromP.garrison - 1), fromP.garrison - 1);
-    if (commitCount < 1) return { ok: false, error: 'At least 1 attacking battalion required' };
+  function getWinner(state) {
+    if (!state.provinces.length) return null;
+    var firstOwner = state.provinces[0].ownerId;
+    if (!firstOwner) return null;
+    var controlsAll = state.provinces.every(function (province) {
+      return province.ownerId === firstOwner;
+    });
+    return controlsAll ? firstOwner : null;
+  }
 
-    var attackerRoll = Math.floor(Math.random() * 6) + 1;
-    var defenderRoll = Math.floor(Math.random() * 6) + 1;
+  // Move battalions between two adjacent provinces with the same owner.
+  function moveTroops(state, fromId, toId, count, factionId) {
+    var fromProvince = getProvince(state, fromId);
+    var toProvince = getProvince(state, toId);
 
-    // Fortress defense modifier
-    var hasFort = toP.buildings.includes('fortress');
-    if (hasFort) defenderRoll += 1;
+    if (!fromProvince || !toProvince) return { ok: false, error: 'Invalid provinces' };
+    if (fromId === toId) return { ok: false, error: 'Choose a different destination' };
+    if (!fromProvince.ownerId || fromProvince.ownerId !== toProvince.ownerId) {
+      return { ok: false, error: 'Troops can only move between friendly provinces' };
+    }
+    if (factionId && fromProvince.ownerId !== factionId) {
+      return { ok: false, error: 'You do not control those troops' };
+    }
+    if (!fromProvince.neighbors.includes(toId)) {
+      return { ok: false, error: 'Provinces do not share a border' };
+    }
 
-    // Numerical advantage modifier
-    if (commitCount >= toP.garrison * 2) attackerRoll += 1;
+    var moveCount = Number(count);
+    if (!Number.isInteger(moveCount) || moveCount < 1) {
+      return { ok: false, error: 'Move at least 1 battalion' };
+    }
+    if (moveCount >= fromProvince.garrison) {
+      return { ok: false, error: 'Must leave at least 1 battalion behind' };
+    }
+
+    fromProvince.garrison -= moveCount;
+    toProvince.garrison += moveCount;
+
+    return {
+      ok: true,
+      count: moveCount,
+      fromProvince: fromProvince,
+      toProvince: toProvince
+    };
+  }
+
+  // Resolve an attack between two adjacent provinces.
+  function resolveBattle(state, fromId, toId, attackingTroops, rng) {
+    var fromProvince = getProvince(state, fromId);
+    var toProvince = getProvince(state, toId);
+
+    if (!fromProvince || !toProvince) return { ok: false, error: 'Invalid provinces' };
+    if (!fromProvince.ownerId) return { ok: false, error: 'Attacking province has no controller' };
+    if (!fromProvince.neighbors.includes(toId)) {
+      return { ok: false, error: 'Provinces do not share a border' };
+    }
+    if (fromProvince.ownerId === toProvince.ownerId) {
+      return { ok: false, error: 'Cannot attack your own territory' };
+    }
+    if (fromProvince.garrison <= 1) {
+      return { ok: false, error: 'Must leave at least 1 garrison behind' };
+    }
+
+    var requestedCount = attackingTroops === undefined
+      ? fromProvince.garrison - 1
+      : Number(attackingTroops);
+    if (!Number.isInteger(requestedCount) || requestedCount < 1) {
+      return { ok: false, error: 'At least 1 attacking battalion required' };
+    }
+    var commitCount = Math.min(requestedCount, fromProvince.garrison - 1);
+
+    var random = typeof rng === 'function' ? rng : Math.random;
+    var attackerRoll = Math.floor(random() * 6) + 1;
+    var defenderRoll = Math.floor(random() * 6) + 1;
+
+    if (toProvince.buildings.includes('fortress')) defenderRoll += 1;
+    if (commitCount >= toProvince.garrison * 2) attackerRoll += 1;
 
     var attackerLoss = 0;
     var defenderLoss = 0;
 
     if (attackerRoll > defenderRoll) {
-      defenderLoss = Math.min(commitCount, toP.garrison);
+      defenderLoss = Math.min(commitCount, toProvince.garrison);
     } else {
-      attackerLoss = Math.min(commitCount, Math.ceil(toP.garrison / 2));
-      defenderLoss = Math.min(toP.garrison, 1);
+      attackerLoss = Math.min(commitCount, Math.ceil(toProvince.garrison / 2));
+      defenderLoss = Math.min(toProvince.garrison, 1);
     }
 
-    fromP.garrison -= attackerLoss;
-    toP.garrison -= defenderLoss;
-
+    var attackerId = fromProvince.ownerId;
+    var defenderId = toProvince.ownerId;
     var conquered = false;
-    if (toP.garrison <= 0) {
-      conquered = true;
-      toP.ownerId = fromP.ownerId;
+    var neutralized = false;
+
+    fromProvince.garrison -= attackerLoss;
+    toProvince.garrison -= defenderLoss;
+
+    if (toProvince.garrison <= 0) {
       var survivingAttackers = commitCount - attackerLoss;
-      toP.garrison = Math.max(1, survivingAttackers);
-      fromP.garrison -= (toP.garrison - (commitCount - attackerLoss));
+      if (survivingAttackers > 0) {
+        conquered = true;
+        fromProvince.garrison -= survivingAttackers;
+        toProvince.ownerId = attackerId;
+        toProvince.garrison = survivingAttackers;
+      } else {
+        neutralized = true;
+        toProvince.ownerId = null;
+        toProvince.garrison = 0;
+      }
     }
 
     return {
       ok: true,
+      attackerId: attackerId,
+      defenderId: defenderId,
       attackerRoll: attackerRoll,
       defenderRoll: defenderRoll,
       attackerLoss: attackerLoss,
       defenderLoss: defenderLoss,
+      committed: commitCount,
       conquered: conquered,
-      fromProvince: fromP,
-      toProvince: toP
+      neutralized: neutralized,
+      winner: getWinner(state),
+      fromProvince: fromProvince,
+      toProvince: toProvince
     };
   }
 
-  // End turn, harvest yields, evaluate victory condition
+  // End the active faction's turn, harvest yields, and advance the turn order.
   function endTurn(state) {
-    // Harvest economic resources for current active player
     var activeFaction = state.factions[state.activePlayerIndex];
-    var owned = state.provinces.filter(function (p) { return p.ownerId === activeFaction.id; });
-
-    var foodInc = 0, oreInc = 0, goldInc = 0;
-    owned.forEach(function (p) {
-      foodInc += (p.yield.food || 0) + (p.buildings.includes('granary') ? 2 : 0);
-      oreInc += (p.yield.ore || 0) + (p.buildings.includes('foundry') ? 2 : 0);
-      goldInc += (p.yield.gold || 0);
+    var owned = state.provinces.filter(function (province) {
+      return province.ownerId === activeFaction.id;
     });
 
-    activeFaction.resources.food += foodInc;
-    activeFaction.resources.ore += oreInc;
-    activeFaction.resources.gold += goldInc;
+    var harvest = { food: 0, ore: 0, gold: 0 };
+    owned.forEach(function (province) {
+      harvest.food += (province.yield.food || 0) + (province.buildings.includes('granary') ? 2 : 0);
+      harvest.ore += (province.yield.ore || 0) + (province.buildings.includes('foundry') ? 2 : 0);
+      harvest.gold += province.yield.gold || 0;
+    });
 
-    // Cycle turn / players
+    activeFaction.resources.food += harvest.food;
+    activeFaction.resources.ore += harvest.ore;
+    activeFaction.resources.gold += harvest.gold;
+
     state.activePlayerIndex = (state.activePlayerIndex + 1) % state.factions.length;
-    if (state.activePlayerIndex === 0) {
-      state.turn += 1;
-    }
-
-    // Check winner
-    var pCount = {};
-    state.provinces.forEach(function (p) {
-      if (p.ownerId) pCount[p.ownerId] = (pCount[p.ownerId] || 0) + 1;
-    });
-
-    var winner = null;
-    if (pCount.valoria === state.provinces.length) winner = 'valoria';
-    if (pCount.karas === state.provinces.length) winner = 'karas';
+    if (state.activePlayerIndex === 0) state.turn += 1;
 
     return {
       ok: true,
+      factionId: activeFaction.id,
+      harvest: harvest,
       turn: state.turn,
       activePlayerIndex: state.activePlayerIndex,
-      winner: winner
+      winner: getWinner(state)
     };
   }
 
-  // Export globally
   global.VV = global.VV || {};
   global.VV.engine = {
     createLevel1Game: createLevel1Game,
+    createSeededRandom: createSeededRandom,
+    getProvince: getProvince,
+    getFaction: getFaction,
+    getWinner: getWinner,
+    moveTroops: moveTroops,
     resolveBattle: resolveBattle,
     endTurn: endTurn
   };

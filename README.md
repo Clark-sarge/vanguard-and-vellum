@@ -18,11 +18,13 @@ Built from the ground up with a decoupled headless state machine, enabling seaml
 
 ## 🗺️ Campaign Progression Roadmap
 
-1. **Level 1: The Fertile Basin (Ready / Playable)** — 2 factions, 8 provinces, introductory troop mobilization and border assault.
-2. **Level 2: Iron & Grain (In Development)** — 14 provinces, infrastructure building, and manpower caps.
-3. **Level 3: The Shattered Archipelago** — Naval transport, straits, and island choke points.
-4. **Level 4: Age of Scholasticism** — Full tech tree progression and asymmetric AI factions.
-5. **Level 5: Total Hegemonica** — Procedural continents, world wonders, and multi-agent AI tournament mode.
+1. **Level 1: The Fertile Basin (Enhanced / Playable)** — 4 factions, 16 provinces, randomized balanced openings, friendly troop movement, animated assaults, and synthesized sound.
+2. **Level 2: Iron & Grain (Wireframe)** — Planned economy and infrastructure expansion.
+3. **Level 3: The Shattered Archipelago (Wireframe)** — Planned naval transport, straits, and island choke points.
+4. **Level 4: Age of Scholasticism (Wireframe)** — Planned tech tree progression and asymmetric AI factions.
+5. **Level 5: Total Hegemonica (Wireframe)** — Planned procedural continents, world wonders, and multi-agent AI tournament mode.
+
+Level 1 is the active vertical slice. Higher-level mechanics will be rolled forward after its presentation and gameplay are approved.
 
 ---
 
@@ -42,6 +44,15 @@ python3 -m http.server 8080
 ```
 
 Open `http://localhost:8080` in your browser.
+
+### Run engine tests
+
+```bash
+npm test
+```
+
+The test suite covers four-region setup, balanced randomized garrisons, reciprocal adjacency,
+friendly troop movement, combat troop accounting, all-faction turn order, AI control, and victory detection.
 
 ---
 

@@ -5,218 +5,54 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Level 1: The Fertile Basin — Vanguard &amp; Vellum</title>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/game.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    /* In-Game Specific Layout */
-    .game-layout {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 20px;
-      padding: 20px;
-      max-width: 1400px;
-      margin: 0 auto;
-      flex: 1;
-    }
-
-    .game-board-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-gold);
-      border-radius: 10px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-
-    .board-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-
-    .board-header h2 {
-      font-size: 20px;
-    }
-
-    .turn-indicator {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 13px;
-    }
-
-    .badge-player {
-      background: rgba(56, 189, 248, 0.15);
-      border: 1px solid #0284c7;
-      color: #38bdf8;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-weight: 600;
-    }
-
-    .badge-ai {
-      background: rgba(239, 68, 68, 0.15);
-      border: 1px solid #b91c1c;
-      color: #f87171;
-      padding: 4px 10px;
-      border-radius: 12px;
-      font-weight: 600;
-    }
-
-    /* Map SVG styles */
-    .game-map-container {
-      flex: 1;
-      min-height: 520px;
-      background: radial-gradient(circle at 50% 50%, #1f1811 0%, #110d0a 100%);
-      border-radius: 8px;
-      border: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .map-svg {
-      width: 100%;
-      height: 100%;
-      user-select: none;
-    }
-
-    .province-shape {
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .province-shape:hover {
-      filter: brightness(1.25);
-      stroke-width: 3px;
-    }
-
-    .province-shape.selected {
-      stroke: #fbbf24 !important;
-      stroke-width: 4px !important;
-      filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.6));
-    }
-
-    .province-shape.target {
-      stroke: #ef4444 !important;
-      stroke-width: 4px !important;
-      animation: pulseTarget 1.2s infinite;
-    }
-
-    @keyframes pulseTarget {
-      0% { stroke-opacity: 0.6; }
-      50% { stroke-opacity: 1; stroke-width: 5px; }
-      100% { stroke-opacity: 0.6; }
-    }
-
-    /* Side Control Panel */
-    .game-side-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .panel-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      border-radius: 8px;
-      padding: 16px;
-    }
-
-    .panel-card h3 {
-      font-size: 16px;
-      margin-bottom: 12px;
-      color: var(--vellum-gold-light);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .resource-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      text-align: center;
-    }
-
-    .res-box {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 6px;
-      padding: 8px;
-    }
-
-    .res-box .icon { font-size: 18px; margin-bottom: 2px; }
-    .res-box .val { font-size: 16px; font-weight: 700; color: var(--vellum-gold-light); }
-    .res-box .label { font-size: 10px; color: var(--vellum-muted); text-transform: uppercase; }
-
-    /* Selected Province Info */
-    .province-details-box {
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .meta-row span:first-child { color: var(--vellum-muted); }
-    .meta-row span:last-child { font-weight: 600; }
-
-    /* Action Buttons */
-    .action-group {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    .combat-log {
-      max-height: 150px;
-      overflow-y: auto;
-      font-size: 12px;
-      font-family: monospace;
-      color: #cbd5e1;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      background: #110d0a;
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .log-entry.player { color: #38bdf8; }
-    .log-entry.ai { color: #f87171; }
-    .log-entry.conquest { color: #4ade80; font-weight: bold; }
-
-    @media (max-width: 980px) {
-      .game-layout {
-        grid-template-columns: 1fr;
-      }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&amp;family=Crimson+Pro:ital,wght@0,400;0,600;1,400&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 </head>
 <body>
+  <!-- Reusable SVG sprites -->
+  <svg class="svg-defs" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-battalion" viewBox="0 0 24 24">
+        <path d="M12 2 20 5v6c0 5-3.4 8.5-8 11-4.6-2.5-8-6-8-11V5l8-3z" fill="currentColor"/>
+        <path d="m8 8 8 8m0-8-8 8" fill="none" stroke="#17130e" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-granary" viewBox="0 0 24 24">
+        <path d="M3 21V9l9-6 9 6v12h-7v-6h-4v6H3z" fill="currentColor"/>
+        <path d="M7 11h2m6 0h2M7 15h2m6 0h2" fill="none" stroke="#17130e" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-foundry" viewBox="0 0 24 24">
+        <path d="M3 21V9l6 3V9l6 3V5h6v16H3z" fill="currentColor"/>
+        <path d="M17 5V2h3v3M6 17h2m3 0h2m3 0h2" fill="none" stroke="#17130e" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-barracks" viewBox="0 0 24 24">
+        <path d="m4 3 7 7m0 0 3-3 6-2-2 6-3 3m-4-4-4 4m0 0-3 7 7-3m6-14-7 7m0 0-3 3-2 6 6-2 3-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="icon-fortress" viewBox="0 0 24 24">
+        <path d="M4 21V5h3v2h3V5h4v2h3V5h3v16h-7v-5h-2v5H4z" fill="currentColor"/>
+        <path d="M8 12h2m4 0h2" stroke="#17130e" stroke-width="1.5" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="icon-hill" viewBox="0 0 100 60">
+        <path d="M2 56 31 10l17 25 10-15 40 36H2z" fill="currentColor"/>
+        <path d="m22 24 9-14 9 13-9-5-5 7-4-1zm30 4 8-12 9 13-9-5-4 6-4-2z" fill="#d8cbaF" opacity=".65"/>
+      </symbol>
+      <symbol id="icon-tree" viewBox="0 0 24 28">
+        <path d="m12 1-7 11h4l-5 8h16l-5-8h4l-7-11zm-1 16h2v9h-2z" fill="currentColor"/>
+      </symbol>
+    </defs>
+  </svg>
+
   <header class="navbar">
     <div class="nav-container">
       <a href="index.html" class="brand">
         <span class="brand-icon">⚔️📜</span>
         <span class="brand-text">Vanguard <span class="amp">&amp;</span> Vellum</span>
       </a>
-      <div style="display: flex; align-items: center; gap: 16px;">
-        <span style="font-size: 13px; color: var(--vellum-muted);">Campaign Level 01</span>
+      <div class="game-nav-actions">
+        <span class="campaign-label">Campaign Level 01</span>
+        <button type="button" id="btn-sound" class="btn btn-ghost btn-small" aria-pressed="true">🔊 Sound On</button>
+        <button type="button" id="btn-new-game" class="btn btn-ghost btn-small">↻ New Campaign</button>
         <a href="index.html" class="btn btn-outline btn-small">&#8592; Back to Menu</a>
       </div>
     </div>
@@ -228,97 +64,160 @@
       <div class="board-header">
         <div>
           <h2>The Fertile Basin</h2>
-          <p style="font-size: 12px; color: var(--vellum-muted);">Scenario: Defeat the Karas Vanguard &amp; unify all 8 valley provinces.</p>
+          <p class="scenario-subtitle">Four realms · 16 provinces · Randomized opening garrisons</p>
         </div>
         <div class="turn-indicator">
           <span>Turn <strong id="turn-num">1</strong></span>
-          <span class="badge-player" id="phase-badge">Phase: Mobilize / March</span>
+          <span class="badge-player" id="phase-badge">Your Command</span>
         </div>
       </div>
 
       <div class="game-map-container" id="map-container">
-        <!-- SVG Interactive Battlefield -->
-        <svg class="map-svg" viewBox="0 0 840 500" id="battle-map">
-          <!-- Background decoration -->
-          <path d="M 0,250 Q 200,220 420,260 T 840,240" fill="none" stroke="#1d3557" stroke-width="26" opacity="0.3" stroke-linecap="round"/>
-          <text x="400" y="245" fill="#457b9d" font-size="11" font-family="Cinzel" opacity="0.5">Grand River Avernus</text>
+        <svg class="map-svg" viewBox="0 0 1000 560" id="battle-map" preserveAspectRatio="xMidYMid meet" aria-label="Interactive map of the Fertile Basin">
+          <defs>
+            <linearGradient id="map-parchment" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#2a2116"/>
+              <stop offset="52%" stop-color="#1d1710"/>
+              <stop offset="100%" stop-color="#12100c"/>
+            </linearGradient>
+            <pattern id="water-pattern" width="44" height="22" patternUnits="userSpaceOnUse">
+              <rect width="44" height="22" fill="#102b3a"/>
+              <path d="M0 7q11-6 22 0t22 0M0 17q11-6 22 0t22 0" fill="none" stroke="#3c7185" stroke-width="1.4" opacity=".55"/>
+            </pattern>
+          </defs>
 
-          <!-- Graph Connections (Edges) -->
-          <g id="map-edges" stroke="#4a3b2c" stroke-width="3" stroke-dasharray="6,4"></g>
+          <rect width="1000" height="560" fill="url(#water-pattern)"/>
+          <rect x="64" y="0" width="872" height="560" fill="url(#map-parchment)"/>
 
-          <!-- Province Nodes -->
+          <!-- Cartographic contours -->
+          <g class="contour-lines" aria-hidden="true">
+            <path d="M77 66c75 18 101 70 80 118S75 252 94 314s48 98 19 166"/>
+            <path d="M923 46c-70 27-99 78-74 128s84 79 70 140-44 102-16 164"/>
+            <path d="M95 58c60 26 76 65 58 105"/>
+            <path d="M906 53c-56 25-72 59-56 99"/>
+          </g>
+
+          <!-- Hills, woods, river, and roads make the board read as a place. -->
+          <g class="terrain-scenery" aria-hidden="true">
+            <use href="#icon-hill" class="hill" x="86" y="66" width="132" height="80"/>
+            <use href="#icon-hill" class="hill" x="790" y="54" width="152" height="92"/>
+            <use href="#icon-hill" class="hill small" x="806" y="364" width="108" height="66"/>
+            <use href="#icon-tree" class="tree" x="105" y="338" width="28" height="34"/>
+            <use href="#icon-tree" class="tree" x="137" y="360" width="22" height="28"/>
+            <use href="#icon-tree" class="tree" x="856" y="266" width="26" height="32"/>
+            <use href="#icon-tree" class="tree" x="886" y="288" width="20" height="26"/>
+            <use href="#icon-tree" class="tree" x="112" y="180" width="20" height="26"/>
+          </g>
+
+          <path class="river-body" d="M0 510 C145 470 238 538 378 514 S636 474 760 510 S908 530 1000 498 L1000 560 L0 560 Z"/>
+          <path class="river-line" d="M0 510 C145 470 238 538 378 514 S636 474 760 510 S908 530 1000 498"/>
+          <text x="760" y="543" class="river-label">Grand River Avernus</text>
+
+          <g class="compass" transform="translate(925 455)" aria-hidden="true">
+            <circle r="25"/>
+            <path d="M0-21 5-5 21 0 5 5 0 21-5 5-21 0-5-5z"/>
+            <text x="0" y="-31">N</text>
+          </g>
+
+          <!-- Province connections are rendered as roads. -->
+          <g id="map-edges"></g>
           <g id="map-provinces"></g>
+          <g id="map-effects" pointer-events="none"></g>
         </svg>
       </div>
 
-      <div style="margin-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--vellum-muted);">
-        <span>💡 Click a province to inspect it. Click your territory, then click an adjacent enemy to order an assault.</span>
-        <button type="button" id="btn-end-turn" class="btn btn-primary">End Turn / AI Turn &#8594;</button>
+      <div class="map-legend" aria-label="Map legend">
+        <span><svg><use href="#icon-battalion"/></svg> Battalions</span>
+        <span><svg><use href="#icon-granary"/></svg> Granary</span>
+        <span><svg><use href="#icon-foundry"/></svg> Foundry</span>
+        <span><svg><use href="#icon-barracks"/></svg> Barracks</span>
+        <span class="legend-road">━ ━ Roads / borders</span>
+      </div>
+
+      <div class="board-footer">
+        <span>💡 Select your province, then an adjacent enemy to assault. Use <strong>Move Troops</strong> for friendly transfers.</span>
+        <button type="button" id="btn-end-turn" class="btn btn-primary">End Turn / Rival Turns &#8594;</button>
       </div>
     </section>
 
     <!-- RIGHT: COMMAND & INTEL PANEL -->
     <aside class="game-side-panel">
-      <!-- Player Treasury & Manpower -->
       <div class="panel-card">
         <h3>
-          <span>Valorian Domain</span>
-          <span style="font-size: 11px; color: #38bdf8;">Player</span>
+          <span id="human-faction-name">Valorian League</span>
+          <span class="player-label">You · Blue</span>
         </h3>
         <div class="resource-bar">
           <div class="res-box">
             <div class="icon">🌾</div>
-            <div class="val" id="res-food">24</div>
+            <div class="val" id="res-food">25</div>
             <div class="label">Food</div>
           </div>
           <div class="res-box">
             <div class="icon">⛏️</div>
-            <div class="val" id="res-ore">12</div>
+            <div class="val" id="res-ore">10</div>
             <div class="label">Ore</div>
           </div>
           <div class="res-box">
             <div class="icon">🪙</div>
-            <div class="val" id="res-gold">45</div>
+            <div class="val" id="res-gold">40</div>
             <div class="label">Gold</div>
           </div>
         </div>
       </div>
 
-      <!-- Selected Province Command -->
+      <div class="panel-card standings-card">
+        <h3>
+          <span>Realm Standings</span>
+          <span class="subtle-label" id="faction-count">4 Factions</span>
+        </h3>
+        <div id="faction-standings" class="faction-standings"></div>
+      </div>
+
       <div class="panel-card" id="province-card">
         <h3>Province Intel</h3>
         <div id="province-details" class="province-details-box">
-          <p style="color: var(--vellum-muted);">Select a province on the map to inspect garrison, economy, and command options.</p>
+          <p class="muted-copy">Select a province on the map to inspect garrison, economy, and command options.</p>
         </div>
 
         <div class="action-group" id="province-actions" style="display:none;">
-          <button type="button" id="btn-reinforce" class="btn btn-outline" style="width: 100%;">
+          <button type="button" id="btn-reinforce" class="btn btn-outline" style="width:100%;">
             🛡️ Recruit Battalion (+1 Garrison, Cost: 5 🌾)
           </button>
-          <button type="button" id="btn-build-granary" class="btn btn-ghost" style="width: 100%;">
+          <button type="button" id="btn-build-granary" class="btn btn-ghost" style="width:100%;">
             🌾 Build Granary (Cost: 15 🪙, +2 🌾/turn)
           </button>
-          <button type="button" id="btn-attack" class="btn btn-gold" style="width: 100%; display:none;">
+          <button type="button" id="btn-move" class="btn btn-ghost" style="width:100%;">
+            ➜ Move Troops to Friendly Province
+          </button>
+          <p id="move-help" class="move-help" style="display:none;"></p>
+          <div id="move-controls" class="move-controls" style="display:none;">
+            <label for="move-count">Battalions to move</label>
+            <input type="number" id="move-count" min="1" value="1" step="1">
+            <div class="move-buttons">
+              <button type="button" id="btn-confirm-move" class="btn btn-primary btn-small">Move →</button>
+              <button type="button" id="btn-cancel-move" class="btn btn-ghost btn-small">Cancel</button>
+            </div>
+          </div>
+          <button type="button" id="btn-attack" class="btn btn-gold" style="width:100%; display:none;">
             ⚔️ Attack Adjacent Target
           </button>
         </div>
       </div>
 
-      <!-- War Log -->
-      <div class="panel-card" style="flex: 1; display: flex; flex-direction: column;">
+      <div class="panel-card war-log-card">
         <h3>
           <span>War Log &amp; Dispatch</span>
-          <span style="font-size: 11px; color: var(--vellum-muted);" id="faction-count">2 Factions</span>
+          <span class="subtle-label">Latest first</span>
         </h3>
-        <div class="combat-log" id="combat-log">
-          <div class="log-entry">📜 Year 1 of the Basin Conflict begins. Valorian forces hold the western bank.</div>
-        </div>
+        <div class="combat-log" id="combat-log"></div>
       </div>
     </aside>
   </main>
 
   <script src="js/engine.js"></script>
   <script src="js/ai-bot.js"></script>
+  <script src="js/audio.js"></script>
   <script src="js/game-ui.js"></script>
 </body>
 </html>

@@ -85,7 +85,7 @@
       <div class="section-badge">Rulebook &amp; Codex</div>
       <h1 style="font-size: 38px; margin-bottom: 14px;">Mastering the Board: The Field Guide</h1>
       <p style="font-size: 17px; color: var(--vellum-muted); margin-bottom: 32px;">
-        Everything you need to know about province borders, army mobilization, tech development, and deterministic combat odds in <em>Vanguard &amp; Vellum</em>.
+        Everything you need to know about the four-realm Level 1 board, randomized opening armies, friendly maneuvers, and animated combat in <em>Vanguard &amp; Vellum</em>.
       </p>
 
       <section class="codex-section">
@@ -93,7 +93,7 @@
         <p>Each turn in <em>Vanguard &amp; Vellum</em> progresses through four distinct phases, executed sequentially by each faction:</p>
         <ol class="feature-list" style="padding-left: 20px; list-style: decimal;">
           <li><strong>Economic Harvest (Vellum Phase):</strong> Collect Food, Ore, and Gold from your controlled provinces and constructed improvements.</li>
-          <li><strong>Recruitment &amp; Draft:</strong> Mobilize fresh Vanguard battalions based on your territorial holding count and grain reserves. Allocate them to any friendly provinces sharing a direct border with your capital.</li>
+          <li><strong>Recruitment &amp; Draft:</strong> Select one of your provinces and spend 5 Food to add a battalion directly to its garrison.</li>
           <li><strong>March &amp; Assault (Vanguard Phase):</strong> Select an army garrison and order a march into an adjacent enemy or neutral province. Resolve combat rounds until retreat or total conquest.</li>
           <li><strong>Civil Engineering:</strong> Invest treasury Gold and Ore to construct infrastructure (Granaries, Foundries, Forts) or fund research into the technology tree.</li>
         </ol>
@@ -102,17 +102,25 @@
       <section class="codex-section">
         <h2>2. Border Adjacency &amp; Maneuvers</h2>
         <p>
-          Unlike pure hex games where every tile has 6 uniform sides, <em>Vanguard &amp; Vellum</em> maps are structured as territorial graph networks (like Risk). You can only march into or attack provinces directly connected by a marked road, mountain pass, or navigable river bridge.
+          You can only march into or attack provinces directly connected by a marked road. Level 1 begins with four countries
+          (Valoria, Karas, Sylvara, and Varkesh), each holding a connected region of four hexes. Every realm receives the same
+          garrison pool, but its battalions are shuffled across those hexes when a campaign begins.
         </p>
         <div class="callout-box">
-          <strong>Strategic Tip:</strong> Look for bottleneck choke points! A single province with high natural defense (e.g., <em>Ashmark Pass</em>) can hold off a larger invading force, freeing your mobile vanguard to push along river corridors.
+          <strong>Friendly maneuver:</strong> Select your province, choose <em>Move Troops to Friendly Province</em>, then select a
+          highlighted adjacent friendly hex. Choose how many battalions to transfer; at least one must remain behind.
+          To assault, select your province and then an adjacent enemy province, and choose <em>Assault</em>.
+        </div>
+        <div class="callout-box">
+          <strong>Strategic Tip:</strong> Look for bottleneck choke points! A single province with high natural defense can hold off a larger invading force, freeing your mobile vanguard to push along river corridors.
         </div>
       </section>
 
       <section class="codex-section">
         <h2>3. Combat Resolution</h2>
         <p>
-          When you order an assault, battles are resolved between attacker battalions and defender battalions:
+          When you order an assault, battalion sprites fly along the route and an impact effect and synthesized sound mark the clash.
+          Use the <strong>Sound On / Sound Off</strong> button in the game header to control effects. Battles resolve as follows:
         </p>
         <table class="rule-table">
           <thead>
