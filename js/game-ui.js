@@ -93,32 +93,51 @@
     }).join('');
   }
 
-  function provinceNameLines(name) {
-    if (name.length <= 14) return [name];
-    var words = name.split(' ');
-    if (words.length < 2) return [name];
-
-    var bestIndex = 1;
-    var bestDifference = Infinity;
-    for (var i = 1; i < words.length; i++) {
-      var first = words.slice(0, i).join(' ');
-      var second = words.slice(i).join(' ');
-      var difference = Math.abs(first.length - second.length);
-      if (difference < bestDifference) {
-        bestDifference = difference;
-        bestIndex = i;
-      }
-    }
-    return [words.slice(0, bestIndex).join(' '), words.slice(bestIndex).join(' ')];
+  // Odd rows are offset half a tile. Project only the view, never the engine state.
+  function project(p) {
+    return { ...p, x: 288 + 320 * p.col + 160 * (p.row % 2), y: 214 + 156 * p.row };
   }
 
-  function provinceNameMarkup(name) {
-    var lines = provinceNameLines(name);
-    if (lines.length === 1) {
-      return '<text x="62" y="35" text-anchor="middle" class="province-name">' + name + '</text>';
+  function homeMap() {
+    const board = els.mapContainer;
+    const capital = project(getProvince('p1'));
+    board.scrollTo(Math.max(64, capital.x - board.clientWidth / 2),
+      Math.max(48, capital.y - board.clientHeight / 2));
+  }
+  document.getElementById('home-map').addEventListener('click', homeMap);
+  global.addEventListener('keydown', function (event) {
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.isContentEditable || event.target.closest('input,textarea,select')) return;
+    const delta = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const step = event.repeat ? 24 : 72;
+    els.mapContainer.scrollBy(delta[0]*step, delta[1]*step);
+  });
+
+  function settlement(p, color) {
+    const keep = p.isCapital;
+    const forge = p.buildings.includes('foundry');
+    function tower(x,y,height) {
+      return `<g transform="translate(${x} ${y})" stroke="#433727" stroke-width="1.3">
+        <path fill="#ead3a3" d="M-14 -6V-${height+6}L0 -${height}V0Z"/>
+        <path fill="#997c58" d="M0 0V-${height}L14 -${height+6}V-6Z"/>
+        <g transform="translate(0 -${height})">
+          <path fill="${color}" d="M-16 -5L0 -24L16 -5L0 2Z"/>
+          <path fill="#161a2588" stroke="none" d="M0 -24L16 -5L0 2Z"/>
+          <path stroke="#423329" stroke-width="3" d="M-7 3v6M7 3v6"/>
+        </g></g>`;
     }
-    return '<text x="62" y="27" text-anchor="middle" class="province-name">' + lines[0] + '</text>' +
-      '<text x="62" y="43" text-anchor="middle" class="province-name">' + lines[1] + '</text>';
+    return `<g pointer-events="none" transform="translate(-12 -9)">
+      <ellipse rx="56" ry="14" fill="#2c201c66"/>
+      <path fill="#cfb681" stroke="#755534" d="M-51 -5L-7 -25L51 -6L5 12Z"/>
+      ${forge ? '<path fill="#85452c" stroke="#553622" d="M-28 -10v-46h10v46Z"/><path d="M-23 -57q-9 -8 1 -11t-6 -10" fill="none" stroke="#f4eee59e" stroke-width="6"/>' : ''}
+      ${tower(0,-6,keep?42:24)}${tower(-25,2,keep?27:14)}${tower(25,2,keep?27:14)}
+      <path fill="#c1aa81" stroke="#604d33" d="M-12 3v-17l12 5 13-5V3L0 9Z"/>
+      <path fill="#37291e" d="M-5 7V0a5 5 0 0 1 10 0v7Z"/>
+      <path stroke="#3a3023" stroke-width="3" d="M44 0v-58"/>
+      <path fill="${color}" stroke="#362e20" d="M44 -58l32 5-9 8 7 6-30 -4Z"/>
+    </g>`;
   }
 
   function updateHeaderResources() {
@@ -167,14 +186,15 @@
 
     var edgeHtml = '';
     var renderedEdges = {};
-    state.provinces.forEach(function (province) {
+    state.provinces.map(project).forEach(function (province) {
       province.neighbors.forEach(function (neighborId) {
         var edgeKey = [province.id, neighborId].sort().join('-');
         if (renderedEdges[edgeKey]) return;
         renderedEdges[edgeKey] = true;
 
-        var target = getProvince(neighborId);
-        if (target) {
+        var neighbor = getProvince(neighborId);
+        if (neighbor) {
+          var target = project(neighbor);
           edgeHtml += '<line class="road-base" x1="' + province.x + '" y1="' + province.y +
             '" x2="' + target.x + '" y2="' + target.y + '"/>' +
             '<line class="road-track" x1="' + province.x + '" y1="' + province.y +
@@ -187,7 +207,7 @@
     var selected = getProvince(selectedProvinceId);
     var provinceHtml = '';
 
-    state.provinces.forEach(function (province) {
+    state.provinces.map(project).forEach(function (province) {
       var owner = getFaction(province.ownerId);
       var fill = owner ? owner.mapFill : '#211b14';
       var stroke = owner ? owner.strokeColor : '#68522c';
@@ -206,23 +226,18 @@
       var ownerName = owner ? owner.name : 'Independent';
       var label = province.name + ', ' + ownerName + ', ' + province.garrison + ' battalions';
 
-      provinceHtml += '<g class="' + classes + '" data-id="' + province.id +
-        '" transform="translate(' + (province.x - 62) + ',' + (province.y - 72) + ')"' +
-        ' tabindex="0" role="button" aria-label="' + label + '">';
-      provinceHtml += '<title>' + label + '</title>';
-      provinceHtml += '<polygon class="hex-base" points="62,0 124,36 124,108 62,144 0,108 0,36" ' +
-        'fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5"/>';
-      provinceHtml += '<polygon class="hex-inner" points="62,7 117,39 117,105 62,137 7,105 7,39"/>';
-      if (province.isCapital) {
-        provinceHtml += '<text x="103" y="23" class="capital-icon" aria-label="Capital">♛</text>';
-      }
-      provinceHtml += provinceNameMarkup(province.name);
-      provinceHtml += buildingIcons(province.buildings);
-      provinceHtml += '<rect class="garrison-badge" x="29" y="85" width="66" height="31" rx="15.5"/>';
-      provinceHtml += '<use href="#icon-battalion" class="battalion-icon" x="37" y="91" width="18" height="18"/>';
-      provinceHtml += '<text x="72" y="107" text-anchor="middle" class="garrison-text">' +
-        province.garrison + '</text>';
-      provinceHtml += '</g>';
+      provinceHtml += `<g class="${classes}" data-id="${province.id}" transform="translate(${province.x} ${province.y})"
+        tabindex="0" role="button" aria-label="${label}"><title>${label}</title>
+        <polygon class="hex-base" points="0,-102 158,-51 158,51 0,102 -158,51 -158,-51"
+          fill="${fill}" fill-opacity="0.09" stroke="${stroke}" stroke-width="2.5"/>
+        ${settlement(province, owner ? owner.color : '#a89a85')}
+        <rect class="nameplate" x="-111" y="8" width="222" height="34" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+        <text class="province-name" text-anchor="middle" y="31">${province.isCapital?'♛ ':''}${province.name}</text>
+        <rect class="garrison-badge" x="-58" y="43" width="116" height="32" rx="13"/>
+        <use href="#icon-battalion" class="battalion-icon" x="-49" y="48" width="22" height="22"/>
+        <text x="-9" y="66" text-anchor="middle" class="garrison-text">${province.garrison}</text>
+        <g transform="translate(-31 0)">${buildingIcons(province.buildings)}</g>
+      </g>`;
     });
 
     els.mapProvinces.innerHTML = provinceHtml;
@@ -396,6 +411,11 @@
         return;
       }
 
+      from = project(from);
+      to = project(to);
+      const board = els.mapContainer;
+      const midX = board.clientWidth < Math.abs(to.x-from.x)+80 ? to.x : (from.x+to.x)/2;
+      board.scrollTo(midX-board.clientWidth/2, (from.y+to.y-board.clientHeight)/2);
       if (audio) audio.playAssault();
 
       var reducedMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -742,6 +762,7 @@
       if (!global.confirm('Start a new campaign with freshly randomized opening garrisons?')) return;
 
       state = engine.createLevel1Game();
+      homeMap();
       selectedProvinceId = null;
       targetProvinceId = null;
       gameOver = false;
@@ -760,6 +781,7 @@
   }
 
   // Initial boot
+  homeMap();
   updateSoundButton();
   log('📜 Year 1 of the Basin Conflict begins. Four realms marshal their forces.', 'player');
   updateAll();

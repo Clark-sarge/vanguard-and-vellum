@@ -79,109 +79,43 @@
 
 .game-map-container {
   width: 100%;
-  aspect-ratio: 1000 / 560;
-  min-height: 440px;
-  max-height: 72vh;
+  height: clamp(360px, 62vh, 720px);
   background: #102b3a;
   border-radius: 8px;
   border: 1px solid var(--border-subtle);
   position: relative;
-  overflow: hidden;
+  overflow: auto;
+  scrollbar-color: #ae9159 #142527;
+  scrollbar-width: thin;
 }
 
 .game-map-container.is-locked {
   cursor: wait;
 }
 
-.map-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-  user-select: none;
-}
-
-.contour-lines {
-  fill: none;
-  stroke: #8b744d;
-  stroke-width: 1;
-  stroke-dasharray: 4 8;
-  opacity: 0.2;
-}
-
-.terrain-scenery {
-  pointer-events: none;
-}
-
-.hill {
-  color: #66553b;
-  opacity: 0.62;
-}
-
-.hill.small {
-  opacity: 0.45;
-}
-
-.tree {
-  color: #3f6548;
-  opacity: 0.72;
-}
-
-.river-body {
-  fill: url(#water-pattern);
-  opacity: 0.9;
-}
-
-.river-line {
-  fill: none;
-  stroke: #6395a6;
-  stroke-width: 2;
-  opacity: 0.55;
-}
-
-.river-label {
-  fill: #8db4bf;
-  font-family: var(--font-serif);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  opacity: 0.72;
-}
-
-.compass {
-  fill: none;
-  stroke: #b89a5c;
-  opacity: 0.48;
-}
-
-.compass circle {
-  stroke-width: 1;
-}
-
-.compass path {
-  fill: #b89a5c;
-  fill-opacity: 0.3;
-  stroke-width: 1;
-}
-
-.compass text {
-  fill: #d2b776;
-  stroke: none;
-  text-anchor: middle;
-  font-family: var(--font-serif);
-  font-size: 12px;
-}
+.pan-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; color:#dbc69d; font: 14px system-ui; }
+.map-svg { display:block; user-select:none; }
+.map-svg .province-name { font: bold 18px Georgia,serif; fill:#fff6df; stroke:none; }
+.map-svg .garrison-text { font: bold 21px system-ui; stroke:none; }
+.map-svg .selected .hex-base { stroke:#ffdf76; stroke-width:5; fill:#ffd86d24; }
+.map-svg .target .hex-base { stroke:#ff563b; stroke-width:6; }
+.map-svg .move-target .hex-base { stroke:#bdff87; stroke-width:5; }
+.map-svg .province-shape:hover .hex-base { fill:#fff4ce22; }
+.map-svg .selected .nameplate { stroke:#ffe18c; stroke-width:4; }
+.map-svg .target .nameplate { stroke:#ff7456; stroke-width:4; }
 
 .road-base {
-  stroke: #4c3b28;
+  stroke: #765333;
   stroke-width: 9;
   stroke-linecap: round;
   opacity: 0.72;
 }
 
 .road-track {
-  stroke: #c0a16b;
+  stroke: #f6cd87;
   stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 5 9;
+  stroke-width: 5;
   opacity: 0.58;
 }
 

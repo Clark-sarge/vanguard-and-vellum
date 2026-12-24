@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>Level 1: The Fertile Basin — Vanguard &amp; Vellum</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/game.css">
@@ -72,54 +73,13 @@
         </div>
       </div>
 
-      <div class="game-map-container" id="map-container">
-        <svg class="map-svg" viewBox="0 0 1000 560" id="battle-map" preserveAspectRatio="xMidYMid meet" aria-label="Interactive map of the Fertile Basin">
-          <defs>
-            <linearGradient id="map-parchment" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#2a2116"/>
-              <stop offset="52%" stop-color="#1d1710"/>
-              <stop offset="100%" stop-color="#12100c"/>
-            </linearGradient>
-            <pattern id="water-pattern" width="44" height="22" patternUnits="userSpaceOnUse">
-              <rect width="44" height="22" fill="#102b3a"/>
-              <path d="M0 7q11-6 22 0t22 0M0 17q11-6 22 0t22 0" fill="none" stroke="#3c7185" stroke-width="1.4" opacity=".55"/>
-            </pattern>
-          </defs>
-
-          <rect width="1000" height="560" fill="url(#water-pattern)"/>
-          <rect x="64" y="0" width="872" height="560" fill="url(#map-parchment)"/>
-
-          <!-- Cartographic contours -->
-          <g class="contour-lines" aria-hidden="true">
-            <path d="M77 66c75 18 101 70 80 118S75 252 94 314s48 98 19 166"/>
-            <path d="M923 46c-70 27-99 78-74 128s84 79 70 140-44 102-16 164"/>
-            <path d="M95 58c60 26 76 65 58 105"/>
-            <path d="M906 53c-56 25-72 59-56 99"/>
-          </g>
-
-          <!-- Hills, woods, river, and roads make the board read as a place. -->
-          <g class="terrain-scenery" aria-hidden="true">
-            <use href="#icon-hill" class="hill" x="86" y="66" width="132" height="80"/>
-            <use href="#icon-hill" class="hill" x="790" y="54" width="152" height="92"/>
-            <use href="#icon-hill" class="hill small" x="806" y="364" width="108" height="66"/>
-            <use href="#icon-tree" class="tree" x="105" y="338" width="28" height="34"/>
-            <use href="#icon-tree" class="tree" x="137" y="360" width="22" height="28"/>
-            <use href="#icon-tree" class="tree" x="856" y="266" width="26" height="32"/>
-            <use href="#icon-tree" class="tree" x="886" y="288" width="20" height="26"/>
-            <use href="#icon-tree" class="tree" x="112" y="180" width="20" height="26"/>
-          </g>
-
-          <path class="river-body" d="M0 510 C145 470 238 538 378 514 S636 474 760 510 S908 530 1000 498 L1000 560 L0 560 Z"/>
-          <path class="river-line" d="M0 510 C145 470 238 538 378 514 S636 474 760 510 S908 530 1000 498"/>
-          <text x="760" y="543" class="river-label">Grand River Avernus</text>
-
-          <g class="compass" transform="translate(925 455)" aria-hidden="true">
-            <circle r="25"/>
-            <path d="M0-21 5-5 21 0 5 5 0 21-5 5-21 0-5-5z"/>
-            <text x="0" y="-31">N</text>
-          </g>
-
-          <!-- Province connections are rendered as roads. -->
+      <div class="pan-bar">
+        <span>← ↑ ↓ → &nbsp; Pan with arrow keys or swipe</span>
+        <button class="btn btn-ghost btn-small" id="home-map">⌖ Home</button>
+      </div>
+      <div class="game-map-container" id="map-container" tabindex="0" role="region" aria-label="Fertile Basin. Arrow keys pan; Enter selects a focused province.">
+        <svg class="map-svg" viewBox="0 0 1696 896" width="1696" height="896" id="battle-map">
+          <image href="basin.webp" width="1696" height="896"/>
           <g id="map-edges"></g>
           <g id="map-provinces"></g>
           <g id="map-effects" pointer-events="none"></g>
