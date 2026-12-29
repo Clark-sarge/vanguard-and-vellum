@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Iron &amp; Grain · Vanguard &amp; Vellum</title><link rel="stylesheet" href="css/iron.css"></head>
+<body><header><a href="index.html">‹ Campaign</a><h1>Iron <i>&amp;</i> Grain</h1><span class="tag">II</span>
+<nav><button id="guide">Field guide</button><button id="sound"></button><button id="save">Save</button><button id="resume">Resume</button><button id="reset">New</button></nav></header>
+<main><section><div id="supply"></div>
+<div class="frame"><div id="board" tabindex="0" aria-label="Campaign map. Pan with arrows, zoom with wheel."><svg id="world" width="2336" height="896" viewBox="0 0 2336 896"><g id="land" pointer-events="none"></g><g id="towns"></g><g id="effects" pointer-events="none"></g></svg></div></div>
+<div class="tools"><svg id="mini" viewBox="0 0 2336 896" aria-label="Click to navigate"></svg><div><b>THE RIVER MARCHES</b><br>Arrows or swipe to pan · Wheel to zoom<br>⚔ Infantry &nbsp; ➶ Archers &nbsp; ◆ Heavy</div><div class="row"><button id="out" aria-label="Zoom out">−</button><button id="home">Home</button><button id="in" aria-label="Zoom in">+</button></div></div>
+<div id="realms"></div></section>
+<aside><div class="row"><strong id="turn"></strong><button id="end" class="gold">End turn ›</button></div><div id="objective"></div>
+<div id="orders"></div><div id="report" role="status"></div><details><summary>Campaign journal</summary><ol id="journal"></ol></details></aside></main>
+<dialog><form method="dialog"><button style="float:right">Close</button></form><h2>Field guide</h2><p>You lead the blue Valorian League. Select one of your provinces, then an adjacent rival to preview an assault. One soldier stays behind. For transfers choose March and select a friendly neighbor. Roads show legal routes.</p>
+<p>Hold all three rival capitals at once, or maintain 16 provinces and four foundries for three rounds. The other realms can win too. Karas pushes the frontier, Sylvara fortifies, and Varkesh looks for weak garrisons.</p>
+<p>Infantry are economical. Archers excel at defense in forests. Heavy infantry require a local foundry and iron. Watch the food balance: shortages weaken the army. Passes and bridges favor defenders. The river has just two crossings.</p>
+<p>Develop one building at a time per province. Upgrades increase its benefit. Watchtowers reveal distant troop counts; otherwise only your own and adjacent forces are known. Select a province to see its terrain and production.</p><p>Save records one Level II campaign in this browser, not in the cloud. Resume replaces the current position.</p></dialog>
+<script src="js/audio.js"></script><script src="js/iron.js"></script><script src="js/iron-ai.js"></script><script src="js/iron-art.js"></script><script src="js/iron-ui.js"></script></body></html>

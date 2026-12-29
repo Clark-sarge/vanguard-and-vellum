@@ -98,7 +98,58 @@
     return { ...p, x: 288 + 320 * p.col + 160 * (p.row % 2), y: 214 + 156 * p.row };
   }
 
+  const board = els.mapContainer;
+  const map = document.getElementById('battle-map');
+  const mini = document.querySelector('#mini-map svg');
+  const frame = document.getElementById('mini-view');
+  const zoomIn = document.getElementById('zoom-in');
+  const zoomOut = document.getElementById('zoom-out');
+  const world = map.viewBox.baseVal;
+  let zoom = 1;
+
+  function updateViewport() {
+    frame.setAttribute('x', board.scrollLeft / zoom);
+    frame.setAttribute('y', board.scrollTop / zoom);
+    frame.setAttribute('width', Math.min(world.width, board.clientWidth / zoom));
+    frame.setAttribute('height', Math.min(world.height, board.clientHeight / zoom));
+  }
+
+  function setZoom(value, x = board.clientWidth / 2, y = board.clientHeight / 2) {
+    const next = Math.max(0.5, Math.min(2, value));
+    const ratio = next / zoom;
+    const left = (board.scrollLeft + x) * ratio - x;
+    const top = (board.scrollTop + y) * ratio - y;
+    zoom = next;
+    map.style.width = world.width * zoom + 'px';
+    map.style.height = world.height * zoom + 'px';
+    board.scrollTo(left, top);
+    document.getElementById('zoom-level').textContent = Math.round(zoom * 100) + '%';
+    zoomIn.disabled = zoom >= 2;
+    zoomOut.disabled = zoom <= 0.5;
+    updateViewport();
+  }
+
+  zoomIn.onclick = () => setZoom(zoom + 0.125);
+  zoomOut.onclick = () => setZoom(zoom - 0.125);
+  board.addEventListener('wheel', event => {
+    if (!event.deltaY || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    const rect = board.getBoundingClientRect();
+    setZoom(zoom - Math.sign(event.deltaY) * 0.125,
+      event.clientX - rect.left - board.clientLeft, event.clientY - rect.top - board.clientTop);
+  }, { passive: false });
+  board.addEventListener('scroll', updateViewport);
+  new ResizeObserver(updateViewport).observe(board);
+  mini.parentElement.onclick = event => {
+    const rect = mini.getBoundingClientRect();
+    const u = event.detail ? (event.clientX - rect.left) / rect.width : 0.5;
+    const v = event.detail ? (event.clientY - rect.top) / rect.height : 0.5;
+    board.scrollTo(u * world.width * zoom - board.clientWidth / 2,
+      v * world.height * zoom - board.clientHeight / 2);
+  };
+
   function homeMap() {
+    setZoom(1);
     const board = els.mapContainer;
     const capital = project(getProvince('p1'));
     board.scrollTo(Math.max(64, capital.x - board.clientWidth / 2),
@@ -203,6 +254,11 @@
       });
     });
     els.mapEdges.innerHTML = edgeHtml;
+    document.getElementById('mini-lands').innerHTML = state.provinces.map(project).map(p => {
+      const owner = getFaction(p.ownerId);
+      return `<polygon transform="translate(${p.x} ${p.y})" fill="${owner ? owner.color : '#a89a85'}"
+        points="0,-96 150,-48 150,48 0,96 -150,48 -150,-48"><title>${p.name} · ${owner ? owner.name : 'Independent'}</title></polygon>`;
+    }).join('');
 
     var selected = getProvince(selectedProvinceId);
     var provinceHtml = '';
@@ -313,6 +369,8 @@
   }
 
   function updateProvincePanel() {
+    const forecast = document.getElementById('forecast');
+    forecast.hidden = true;
     if (!selectedProvinceId) {
       els.provinceDetails.innerHTML = '<p class="muted-copy">Select a province on the map to inspect garrison, economy, and command options.</p>';
       els.provinceActions.style.display = 'none';
@@ -375,7 +433,12 @@
 
     if (targetProvinceId && canCommand && province.garrison > 1) {
       var targetProvince = getProvince(targetProvinceId);
-      els.btnAttack.style.display = 'block';
+      const odds = global.VV.level1.forecast(state, province, targetProvince);
+      if (odds !== null && !isAnimating) {
+        forecast.textContent = `Estimated capture this assault: ${odds}% · ${province.garrison - 1} attacking vs ${targetProvince.garrison} defending`;
+        forecast.hidden = false;
+      }
+      els.btnAttack.style.display = odds === null ? 'none' : 'block';
       els.btnAttack.textContent = '⚔️ Assault ' + targetProvince.name + ' from ' +
         province.name + ' (' + (province.garrison - 1) + ' troops)';
       els.btnAttack.disabled = isAnimating;
@@ -384,7 +447,63 @@
     }
   }
 
+  const saveKey = 'vv.level1.campaign.v1';
+  const save = document.getElementById('btn-save');
+  const resume = document.getElementById('btn-resume');
+  const status = document.getElementById('save-status');
+
+  function readSave() {
+    try {
+      const raw = global.localStorage.getItem(saveKey);
+      const restored = global.VV.level1.restore(raw);
+      if (raw && !restored) status.textContent = 'Invalid local save';
+      return restored;
+    } catch {
+      status.textContent = 'Local storage unavailable';
+      return null;
+    }
+  }
+
+  let checkpoint = readSave();
+  if (checkpoint) status.textContent = 'Local save · Turn ' + checkpoint.turn;
+  function updateSaveControls() {
+    save.disabled = isAnimating || gameOver || state.activePlayerIndex !== 0;
+    resume.disabled = isAnimating || !checkpoint;
+  }
+  save.onclick = () => {
+    if (save.disabled) return;
+    if (readSave() && !global.confirm('Overwrite the saved Level 1 campaign in this browser?')) return;
+    try {
+      global.localStorage.setItem(saveKey, JSON.stringify(state));
+      checkpoint = readSave();
+      if (checkpoint) status.textContent = 'Saved locally · Turn ' + checkpoint.turn;
+      updateSaveControls();
+    } catch {
+      status.textContent = 'Could not save locally';
+    }
+  };
+  resume.onclick = () => {
+    if (isAnimating) return;
+    checkpoint = readSave();
+    if (!checkpoint) {
+      status.textContent = 'No valid local save';
+      updateSaveControls();
+      return;
+    }
+    if (!global.confirm('Resume Turn ' + checkpoint.turn + '? Unsaved progress will be lost.')) return;
+    state = checkpoint;
+    selectedProvinceId = targetProvinceId = null;
+    gameOver = false;
+    resetMoveOrders();
+    els.combatLog.replaceChildren();
+    status.textContent = 'Resumed · Turn ' + state.turn;
+    log('Resumed the Fertile Basin campaign on Turn ' + state.turn + '.', 'player');
+    homeMap();
+    updateAll();
+  };
+
   function updateAll() {
+    updateSaveControls();
     updateHeaderResources();
     renderStandings();
     renderMap();
@@ -395,6 +514,7 @@
 
   function setInteractionLock(locked) {
     isAnimating = locked;
+    updateSaveControls();
     if (els.mapContainer) els.mapContainer.classList.toggle('is-locked', locked);
     if (els.btnEndTurn) els.btnEndTurn.disabled = locked || gameOver;
     if (els.btnNewGame) els.btnNewGame.disabled = locked;
@@ -414,8 +534,8 @@
       from = project(from);
       to = project(to);
       const board = els.mapContainer;
-      const midX = board.clientWidth < Math.abs(to.x-from.x)+80 ? to.x : (from.x+to.x)/2;
-      board.scrollTo(midX-board.clientWidth/2, (from.y+to.y-board.clientHeight)/2);
+      const midX = board.clientWidth < (Math.abs(to.x-from.x)+80)*zoom ? to.x : (from.x+to.x)/2;
+      board.scrollTo(midX*zoom-board.clientWidth/2, ((from.y+to.y)*zoom-board.clientHeight)/2);
       if (audio) audio.playAssault();
 
       var reducedMotion = global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches;

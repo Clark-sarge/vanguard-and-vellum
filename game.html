@@ -67,6 +67,13 @@
           <h2>The Fertile Basin</h2>
           <p class="scenario-subtitle">Four realms · 16 provinces · Randomized opening garrisons</p>
         </div>
+        <div class="save-tools">
+          <div class="map-buttons">
+            <button id="btn-save" class="btn btn-ghost btn-small">Save</button>
+            <button id="btn-resume" class="btn btn-outline btn-small" disabled>Resume</button>
+          </div>
+          <span id="save-status" role="status">Local save · This browser</span>
+        </div>
         <div class="turn-indicator">
           <span>Turn <strong id="turn-num">1</strong></span>
           <span class="badge-player" id="phase-badge">Your Command</span>
@@ -74,8 +81,21 @@
       </div>
 
       <div class="pan-bar">
-        <span>← ↑ ↓ → &nbsp; Pan with arrow keys or swipe</span>
-        <button class="btn btn-ghost btn-small" id="home-map">⌖ Home</button>
+        <button id="mini-map" aria-label="Ownership map: click to pan, Enter to center" title="Click to pan · White frame shows your view">
+          <svg viewBox="0 0 1696 896" aria-hidden="true">
+            <g id="mini-lands"></g>
+            <rect id="mini-view" fill="#ffffff18" stroke="white" stroke-width="22"/>
+          </svg>
+        </button>
+        <div class="map-tools">
+          <span>Arrows or swipe to pan · Wheel to zoom</span>
+          <div class="map-buttons">
+            <button class="btn btn-ghost btn-small" id="zoom-out" aria-label="Zoom out">−</button>
+            <span id="zoom-level">100%</span>
+            <button class="btn btn-ghost btn-small" id="zoom-in" aria-label="Zoom in">+</button>
+            <button class="btn btn-ghost btn-small" id="home-map">⌖ Home</button>
+          </div>
+        </div>
       </div>
       <div class="game-map-container" id="map-container" tabindex="0" role="region" aria-label="Fertile Basin. Arrow keys pan; Enter selects a focused province.">
         <svg class="map-svg" viewBox="0 0 1696 896" width="1696" height="896" id="battle-map">
@@ -159,6 +179,7 @@
               <button type="button" id="btn-cancel-move" class="btn btn-ghost btn-small">Cancel</button>
             </div>
           </div>
+          <div id="forecast" class="muted-copy" aria-live="polite" hidden></div>
           <button type="button" id="btn-attack" class="btn btn-gold" style="width:100%; display:none;">
             ⚔️ Attack Adjacent Target
           </button>
@@ -178,6 +199,7 @@
   <script src="js/engine.js"></script>
   <script src="js/ai-bot.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/level1-tools.js"></script>
   <script src="js/game-ui.js"></script>
 </body>
 </html>

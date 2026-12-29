@@ -42,7 +42,9 @@
   color: var(--vellum-muted);
 }
 
+.save-tools { display:grid; gap:4px; justify-items:center; color:#dbc69d; font:12px system-ui; }
 .board-header {
+  flex-wrap:wrap;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -95,6 +97,16 @@
 
 .pan-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; color:#dbc69d; font: 14px system-ui; }
 .map-svg { display:block; user-select:none; }
+#mini-map { background:#142527; border:1px solid #ae9159; border-radius:6px; padding:0; cursor:crosshair; flex:none; }
+#mini-map svg { display:block; width:128px; }
+.map-tools { display:grid; gap:6px; justify-items:end; text-align:right; }
+.map-buttons { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:6px; }
+.map-buttons .btn { padding:7px 10px; min-width:34px; }
+#zoom-level { min-width:4ch; text-align:center; }
+@media(max-width:520px) {
+  .pan-bar { flex-wrap:wrap; justify-content:center; gap:6px; }
+  .map-tools { justify-items:center; font-size:12px; }
+}
 .map-svg .province-name { font: bold 18px Georgia,serif; fill:#fff6df; stroke:none; }
 .map-svg .garrison-text { font: bold 21px system-ui; stroke:none; }
 .map-svg .selected .hex-base { stroke:#ffdf76; stroke-width:5; fill:#ffd86d24; }
