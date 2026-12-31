@@ -20,7 +20,7 @@ Built from the ground up with a decoupled headless state machine, enabling seaml
 
 1. **Level 1: The Fertile Basin (Enhanced / Playable)** — 4 factions, 16 provinces, randomized balanced openings, friendly troop movement, animated assaults, and synthesized sound.
 2. **Level 2: Iron & Grain** — Open `iron.html` for the 24-province campaign. Use the field guide to review supply, scouting and both victory paths. Saves are browser-local and separate from Level 1.
-3. **Level 3: The Shattered Archipelago (Wireframe)** — Planned naval transport, straits, and island choke points.
+3. **Level 3: The Shattered Archipelago** — Open `archipelago.html` to command 30 provinces, trade convoys and fleets against two naval powers. See the in-game sailing guide for all three victory paths.
 4. **Level 4: Age of Scholasticism (Wireframe)** — Planned tech tree progression and asymmetric AI factions.
 5. **Level 5: Total Hegemonica (Wireframe)** — Planned procedural continents, world wonders, and multi-agent AI tournament mode.
 
