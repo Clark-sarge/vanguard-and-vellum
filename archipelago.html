@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>The Shattered Archipelago · V&V</title
+  ><link rel="icon" href="data:," /><link rel="stylesheet" href="css/sea.css" />
+  <body>
+    <header>
+      <div>
+        <a href="index.html">VANGUARD &amp; VELLUM</a>　/　III
+        <h1>The Shattered Archipelago</h1>
+      </div>
+      <nav>
+        <button id="sound">Sound off</button><button id="save">Save</button
+        ><button id="resume">Resume</button><button id="restart">Restart</button
+        ><button id="help">Sailing guide</button>
+      </nav>
+    </header>
+    <div id="bar"></div>
+    <main>
+      <section>
+        <div class="row">
+          <b id="sky"></b>
+          <nav>
+            <button id="minus">−</button><button id="home">Home</button
+            ><button id="plus">+</button>
+          </nav>
+        </div>
+        <div id="seaBox">
+          <div id="pan">
+            <svg id="map" viewBox="0 0 1590 1590">
+              <defs>
+                <radialGradient id="sea">
+                  <stop stop-color="#226377" />
+                  <stop offset="1" stop-color="#092f47" />
+                </radialGradient>
+                <pattern
+                  id="waves"
+                  width="87"
+                  height="45"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <path
+                    d="M5 12q6 4 12 0t12 0M49 34q5 3 10 0t10 0"
+                    fill="none"
+                    stroke="#ace2da"
+                    opacity=".18"
+                  />
+                </pattern>
+                <pattern
+                  id="grid"
+                  width="106"
+                  height="67"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <path
+                    d="M0 67V0H106"
+                    fill="none"
+                    stroke="#c0e0df"
+                    opacity=".13"
+                  />
+                </pattern>
+                <g id="pine">
+                  <path fill="#193f34" d="M0 0l-10 -3 10 -27 10 27Z" />
+                  <path fill="#628748" d="M0 0l-10 -3 10 -27Z" />
+                </g>
+                <g id="keep" stroke="#563e2d" stroke-width="1.3">
+                  <path fill="#efd8ac" d="M-14 -5v-31l14 6V2Z" />
+                  <path fill="#a88b67" d="M0 2v-32l14-6v31Z" />
+                  <path fill="currentColor" d="M-17-36L0-58l17 22-17 7Z" />
+                  <path fill="#102438" d="M-9 -24h4v9h-4ZM5-24h4v9H5Z" />
+                </g>
+                <g id="ship" stroke="#443727" stroke-width="2">
+                  <path d="M-26 -4L24 -7L14 6H-17Z" fill="#a96d36" />
+                  <path d="M-2 -5v-45" />
+                  <path
+                    fill="#fff1c5"
+                    d="M-5 -44Q-26 -30 -21 -10L-5 -13ZM1 -44Q21 -32 18 -11L1 -13Z"
+                  />
+                  <path fill="#d95140" d="M-2 -51l18 4-18 4Z" />
+                </g>
+              </defs>
+              <rect width="1590" height="1590" fill="url(#sea)" />
+              <rect width="1590" height="1590" fill="url(#waves)" />
+              <rect width="1590" height="1590" fill="url(#grid)" />
+              <g id="routes"></g>
+              <g id="ports"></g>
+              <g id="fleet"></g>
+            </svg>
+          </div>
+        </div>
+        <div class="below">
+          <svg id="mini" viewBox="0 0 1590 1590" aria-label="Overview"></svg>
+          <div>
+            <div id="legend">
+              ◆ Gate　 ♛ Capital　 ⚓ Dock　 T / F / G = ship hull　 •　 Tap a
+              port to inspect or target
+            </div>
+            <div id="score"></div>
+            <div id="log"></div>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="row">
+          <b>ADMIRALTY</b><button id="end">End round →</button>
+        </div>
+        <label>Command from<select id="origin"></select></label>
+        <div id="base"></div>
+        <label>Destination<select id="target"></select></label>
+        <div id="info"></div>
+        <button id="take">Command here</button>
+        <label
+          >Order<select id="kind">
+            <option>Transport</option>
+            <option>March</option>
+            <option>Frigate</option>
+            <option>Galleon</option>
+            <option>Trade</option>
+            <option>Hire</option>
+            <option>Build</option>
+            <option>Launch</option>
+          </select></label
+        >
+        <div id="cargo">
+          <select id="item" aria-label="Unit or project"></select
+          ><input
+            id="num"
+            aria-label="Troop count"
+            type="number"
+            value="2"
+            min="1"
+            max="10"
+          />
+        </div>
+        <div id="forecast"></div>
+        <button id="issue">Give order</button>
+        <div role="status" id="notice"></div>
+      </aside>
+    </main>
+    <dialog id="helpBox">
+      <form method="dialog"><button>Close</button></form>
+      <h2>Admiral’s sailing guide</h2>
+      <p>
+        <b>First voyage.</b> Start at Port Azure. Hire Marines twice, then send
+        six to The Narrows and move your Frigate there to intercept a
+        counterattack. For trade, select The Narrows as your home port and
+        assign its transport back to Port Azure instead of pushing south. Build
+        a Dock before you cross a strait. End round when ready: each rival gets
+        two orders, then supplies arrive.
+      </p>
+      <p>
+        <b>Three ways to win.</b> Own all three ♛ capitals, or earn 80 convoy
+        gold with four active routes, or hold all three ◆ gates unblocked at
+        five consecutive round ends. A rival can win the same way. Losing your
+        last port ends the campaign.
+      </p>
+      <p>
+        <b>Orders.</b> Tap any linked port to target it. Use the origin list or
+        “Command here” to switch bases. March across land; otherwise a Transport
+        carries up to ten of one type and stays at the beachhead. Leave one
+        guard. Infantry / Archers / Heavy / Marines have strength 1 / 2 / 3 / 2.
+        Marines land at 3. Beat the defense; casualties equal defense divided by
+        unit strength, rounded up, with one survivor guaranteed. Capturing a
+        port destroys its fleet and trade routes.
+      </p>
+      <p>
+        <b>Sea power.</b> A defending Frigate intercepts landings. Send a
+        Frigate to sink it, then blockade for three rounds. Each raid costs one
+        hull. Move a Frigate into a friendly port to lift a blockade. With the
+        wind, dash two sea lanes straight through a friendly port. Galleons
+        expend one hull to break a Fortress (+4 defense) or kill up to three
+        troops, sparing the last. Reefs cost large ships one extra hull. A
+        Repair dock restores one hull per surviving ship each round. A Shipyard
+        builds one of each class at a time.
+      </p>
+      <p>
+        <b>Navigation.</b> Ocean and strait departures need a Dock; straits also
+        require high tide. Red storm lanes close for the round. Fog and hidden
+        coves conceal forces: station a Frigate nearby or build a Lighthouse to
+        see two links away. Wind ↘ favors east and south, ↖ west and north.
+      </p>
+      <p>
+        <b>Supply.</b> Each open province earns one gold and food; Markets add
+        three gold. Capitals and Shipyard ports also yield one iron. Trade
+        dedicates a Transport permanently to a sea link for two gold, two food
+        and one iron per round. Storms, low straits and blockades interrupt
+        trade. A Transport, active convoy, capital or land link to a friendly
+        open capital refills three rounds of stores. Blockaded ports get
+        nothing. Empty stores cost one soldier per round down to the last guard.
+      </p>
+    </dialog>
+    <script src="js/sea.js"></script>
+    <script src="js/sea-ui.js"></script>
+  </body>
+</html>
